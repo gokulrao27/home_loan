@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SBI Home Loan Statement Explorer</title>
+<meta name="claude:search" content="Interactive explorer of an SBI home loan account statement from Nov 2019 to Dec 2026. Shows balance chart, interest rate changes, month-by-month paid vs missed heatmap, yearly totals, searchable ledger, simple vs compound interest explanation, red flags and a prepayment calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#666;--card:#fff;--bd:#ddd;--ac:#1f5fbf;--r:#c0392b;--g:#2e8b57;--a:#d9a400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#eee;--mut:#9a9a9a;--card:#222426;--bd:#38393c;--ac:#6fa3f0;--r:#ef6a5a;--g:#4fc08a;--a:#e8bb2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#eee;--mut:#9a9a9a;--card:#222426;--bd:#38393c;--ac:#6fa3f0;--r:#ef6a5a;--g:#4fc08a;--a:#e8bb2e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:18px;margin:18px 0 8px}p.s{color:var(--mut);margin:0 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:20px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.c b{display:block;font-size:19px}.c span{color:var(--mut);font-size:12.5px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,td.l{text-align:left}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font-size:10px}
+.hm td{text-align:center;font-size:12px;padding:6px 3px;border:1px solid var(--bg)}
+.z{background:var(--r);color:#fff}.p{background:var(--a);color:#000}.k{background:var(--g);color:#fff}
+.flag{border-left:4px solid var(--a);padding:6px 10px;margin:8px 0;background:var(--card)}
+input,select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);max-width:100%}
+.lg span{display:inline-block;margin-right:12px;font-size:12.5px}.lg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
+</style></head><body><main>
+<h1>SBI Home Loan: Full Statement Explorer</h1>
+<p class="s">Mrs. Lakshmi Bai Mahendrakar · A/c ending 4244 · EB-Home Loan SEP19 · Jammalamadugu branch · statement as of 07/12/2026</p>
+<nav id="nav"></nav>
+
+<section id="n0"><h2>The short version, in plain words</h2><div class="box" id="sv"></div><h2>Report card</h2><div class="grid" id="tl"></div></section>
+
+<section id="n1"><h2>How to read this statement (no experience needed)</h2><div class="box" id="rd"></div>
+<h2>Check one month’s interest yourself</h2><div class="box">Balance ₹ <input id="ib" type="number" value="1974367.06" style="width:130px"> Rate % <input id="ir" type="number" step="0.05" value="8.3" style="width:70px"> Days <input id="idy" type="number" value="30" style="width:60px"> Bank charged ₹ <input id="ibk" type="number" value="13474" style="width:90px"><div id="io" style="margin-top:8px"></div></div>
+<h2>Words used on the statement</h2><div class="box"><table id="gl"></table></div></section>
+
+<section id="n2"><h2>How much to pay to stop compounding</h2><div class="box" id="sc"></div>
+<div class="box">Your balance ₹ <input id="sb" type="number" value="1967841.06" style="width:130px"> Rate % <input id="sr" type="number" step="0.05" value="8.3" style="width:70px"><div id="so" style="margin-top:8px"></div><table id="rtab" style="margin-top:8px"></table></div></section>
+
+<section id="s0"><div class="grid" id="stats"></div>
+<h2>Loan balance over time</h2><div class="box"><div id="ch1"></div><div class="lg"><span><i style="background:var(--ac)"></i>Balance</span><span><i style="background:var(--g)"></i>₹21L actually disbursed</span><span><i style="background:var(--r)"></i>₹22.2L sanctioned limit</span></div></div>
+<h2>Account header (from page 1)</h2><div class="box"><table id="hdr"></table></div></section>
+
+<section id="s1"><h2>Interest rate history</h2><p class="s">Floating rate. It ranged from 6.80% to 9.30%.</p><div class="box" id="ch2"></div><div class="box"><table id="rt"></table></div><div class="grid" id="rs"></div></section>
+
+<section id="s2"><h2>Paid vs missed, month by month</h2><p class="s">Each cell = money you paid in that month (₹ thousands). <b style="color:var(--r)">Red</b> = nothing paid, <b style="color:var(--a)">amber</b> = paid less than that month’s interest, <b style="color:var(--g)">green</b> = paid at least the interest.</p><div class="box"><table class="hm" id="hm"></table></div>
+<div class="box"><div id="ch3"></div><div class="lg"><span><i style="background:var(--g)"></i>Paid in month</span><span><i style="background:var(--r)"></i>Interest debited</span></div></div><div id="ms" class="grid"></div></section>
+
+<section id="s3"><h2>Year by year</h2><div class="box"><table id="yr"></table></div></section>
+
+<section id="s4"><h2>Every transaction</h2><p class="s">Running balance is recomputed from the rows and ends exactly at the bank’s closing balance. The bank’s mirror “compound repayment” lines are left out because they never change the balance (explained in the Explained tab).</p>
+<input id="q" placeholder="Search date (e.g. 2022) or text"> <select id="ty"><option value="">All types</option></select>
+<div class="box" style="max-height:520px;overflow:auto"><table id="lg"></table></div></section>
+
+<section id="s5"><h2>Simple vs compound interest here</h2>
+<div class="box" id="ex"></div></section>
+
+<section id="s6"><h2>Things worth asking SBI about</h2><div id="fl"></div></section>
+
+<section id="s7"><h2>Prepayment calculator</h2><p class="s">How fast can the remaining balance be cleared?</p>
+<div class="box">Balance ₹ <input id="cb" type="number" value="1967841.06" style="width:130px"> Rate % <input id="cr" type="number" step="0.05" value="8.3" style="width:70px"> Monthly payment ₹ <input id="ce" type="number" value="20000" style="width:100px"><div id="co" style="margin-top:10px"></div></div></section>
+
+<script>
+const raw="20191125D2000000;20191130I2696;20191231I13948;20200101A795;20200128D100000;20200131I13704;20200229I13456;20200331I14475;20200401A720;20200430I12772;20200531I13276;20200630I12926;20200701A680;20200727P7500;20200727P14000;20200731P5000;20200731I12679;20200830P20000;20200830P6000;20200831I12600;20200905P7000;20200915P19000;20200930I12038;20201008P7000;20201012P7000;20201014P12000;20201031I12354;20201103X1449.94;20201104P7000;20201113P7000;20201130I11908;20201224P35000;20201231I12301;20210106P6000;20210122C3000;20210127P21000;20210131I12179;20210228I10977;20210321P20000;20210331I12176;20210430I11779;20210531I12240;20210609C9247;20210629R9247;20210629P80753;20210630I11918;20210708C118;20210731I11913;20210831I11982;20210930I11663;20211031I12119;20211130I11796;20211231I12257;20220131I12328;20220228I11199;20220331I12464;20220430I12131;20220531I12606;20220601A720;20220615A770;20220630I13472;20220721R118;20220721P4882;20220731I14433;20220815A820;20220831I15023;20220924P20160;20220930I15020;20221001A870;20221031I16463;20221116P58200;20221130I15842;20221208P20160;20221215A905;20221231I16512;20230109P20160;20230131I16783;20230215A930;20230228I15450;20230324P20160;20230331P16000;20230331I17416;20230430I16754;20230525P9900;20230531I17427;20230628P25000;20230630I16921;20230727P20160;20230731I17415;20230811P20160;20230831I17311;20230920P38900;20230930I16726;20231031I17221;20231129P13600;20231130I16790;20231222P70000;20231231I17204;20240131I16965;20240206P28200;20240229I15824;20240303P21000;20240306P20160;20240306P20160;20240306P16000;20240306P16000;20240331I16367;20240401P20160;20240430I15711;20240501P20160;20240531I16199;20240601P20160;20240630I15647;20240701P20160;20240731I16133;20240801P20160;20240831I16101;20240901P20160;20240930C295;20240930I15551;20241001P20160;20241031I16035;20241103P20160;20241130I15496;20241202P20160;20241231I15970;20250105P20160;20250131I15953;20250204P20160;20250215A905;20250228I14183;20250331I15581;20250402P20160;20250415A880;20250430I14827;20250531I15227;20250615A830;20250630I14396;20250703P20160;20250731I14437;20250831I14530;20250904P20160;20250930I14037;20251028P3200;20251031I14586;20251104P20160;20251130I14073;20251201P20160;20251208P13130;20251215A805;20251231I14175;20260107P18100;20260129C590;20260131I13956;20260212P18900;20260228I12602;20260228C7;20260318P18000;20260331I13933;20260402P19000;20260430I13388;20260504P20000;20260531P21000;20260531I13794;20260630I13293;20260701P21000;20260731I13683;20260802P20000;20260831I13644;20260902P20000;20260909P250;20260930I13161;20261001P20000;20261015A830;20261031I13779;20261102P21000;20261130I13474;20261202P20000";
+const $=i=>document.getElementById(i),f2=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),f0=n=>Math.round(n).toLocaleString('en-IN');
+const NM={D:'Loan disbursed',I:'Interest debited',P:'Payment by you',C:'Bank charge',R:'Charge repaid',X:'Covid ex-gratia credit',A:'Rate change'};
+const dt=d=>d.slice(6)+'/'+d.slice(4,6)+'/'+d.slice(0,4);
+const L=raw.split(';').map(s=>{const m=s.match(/^(\d{8})([A-Z])([\d.]+)$/);return{d:m[1],t:m[2],a:+m[3]}});
+let bal=0,rate=820;
+L.forEach(r=>{if(r.t=='A'){rate=r.a;r.b=bal;return}r.before=bal;r.rate=rate;bal=Math.round((bal+('DIC'.includes(r.t)?r.a:-r.a))*100)/100;r.b=bal});
+const sum=t=>L.filter(r=>r.t==t).reduce((s,r)=>s+r.a,0);
+const D=sum('D'),I=sum('I'),C=sum('C'),P=sum('P'),R=sum('R'),X=sum('X'),paid=P+R+X,peak=Math.max(...L.map(r=>r.b));
+// months
+const M={};for(let y=2019;y<=2026;y++)for(let m=1;m<=12;m++){const k=''+y+String(m).padStart(2,'0');if(k>='201912')M[k]={i:0,p:0}}
+L.forEach(r=>{const k=r.d.slice(0,6);if(M[k]){if(r.t=='I')M[k].i+=r.a;if(r.t=='P')M[k].p+=r.a}});
+const ks=Object.keys(M),miss=ks.filter(k=>M[k].p==0),part=ks.filter(k=>M[k].p>0&&M[k].p<M[k].i);
+let ioi=0,hike=0,U=0;L.forEach(r=>{if(r.t=='I'){ioi+=U*r.rate/10000*30/365;U+=r.a;if(r.rate>680)hike+=r.a*(1-680/r.rate)}else if('PRX'.includes(r.t))U=Math.max(0,U-r.a);else if(r.t=='C')U+=r.a});
+const RT=[['25/11/2019','8.20 (start)']];L.filter(r=>r.t=='A').forEach(r=>RT.push([dt(r.d),(r.a/100).toFixed(2)]));
+// stats
+const st=[[f0(D),'Total disbursed (₹20L on 25/11/2019 + ₹1L on 28/01/2020)'],[f0(I),'Interest debited by bank, 7 years'],[f0(C),'Charges & adjustments debited'],[f0(paid),'Total you actually paid (balance-reducing)'],[((I+C)/paid*100).toFixed(1)+'%','Of your payments went to interest + charges'],[f0(D-bal),'Net principal reduced ('+((D-bal)/D*100).toFixed(1)+'% of ₹21L)'],[f2(bal),'Closing balance (02/12/2026)'],[f0(peak),'Peak balance (31/10/2022), above ₹22.2L limit'],[miss.length+' of '+ks.length,'Months with no payment'],[part.length,'Months paid less than that month’s interest'],['≈ ₹'+f0(ioi),'Estimated interest-on-interest (compounding) paid'],['≈ ₹'+f0(hike),'Extra interest vs staying at 6.80% low (rate hikes)']];
+$('stats').innerHTML=st.map(s=>`<div class="c"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+$('hdr').innerHTML=[['Product','EB-Home Loan SEP19'],['Branch','ACB Jammalamadugu, code 00977, Cuddapah dist.'],['IFSC / MICR','SBIN0000977 / 516002522'],['Sanction date','22/11/2019'],['Limit (sanctioned)','₹22,20,000'],['Term','300 months'],['EMIs left','215'],['EMI / instalment','₹17,652'],['Current rate','8.30%'],['Cleared balance','₹19,67,841.06 DR'],['Theoretical balance / DP','₹19,92,086.00'],['Arrear / Advance','−₹24,244.94 (you are ahead of schedule)'],['Principal recovered till date','₹1,32,158.94'],['Statement summary','93 debits ₹33,15,011.00 · 127 credits ₹19,54,821.36']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+// charts
+function line(pts,w,h,x0,x1,y0,y1,refs){const X=x=>40+(x-x0)/(x1-x0)*(w-50),Y=y=>h-20-(y-y0)/(y1-y0)*(h-35);let s=`<svg viewBox="0 0 ${w} ${h}">`;for(let y=Math.ceil(y0/(y1-y0)*4)*(y1-y0)/4;y<=y1;y+=(y1-y0)/4)s+=`<line x1="40" x2="${w-10}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--bd)"/><text x="2" y="${Y(y)+3}">${typeof refs=='string'?'':''}${(y/(y1>100000?100000:1)).toFixed(y1>100000?1:2)}${y1>100000?'L':'%'}</text>`;
+for(let yr=2020;yr<=2026;yr++){const t=new Date(yr,0,1)/1;s+=`<text x="${X(t)-10}" y="${h-4}">${yr}</text>`}
+(refs||[]).forEach(r=>s+=`<line x1="40" x2="${w-10}" y1="${Y(r[0])}" y2="${Y(r[0])}" stroke="${r[1]}" stroke-dasharray="4"/>`);
+return s+`<polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/></svg>`}
+const T=d=>new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6))/1;
+const tp=L.filter(r=>r.t!='A').map(r=>[T(r.d),r.b]);
+$('ch1').innerHTML=line(tp,720,260,T('20191101'),T('20261231'),1900000,2300000,[[2100000,'var(--g)'],[2220000,'var(--r)']]);
+let rp=[],cur=8.2,t0=T('20191125');rp.push([t0,cur]);L.filter(r=>r.t=='A').forEach(r=>{rp.push([T(r.d),cur]);cur=r.a/100;rp.push([T(r.d),cur])});rp.push([T('20261231'),cur]);
+$('ch2').innerHTML=line(rp,720,220,T('20191101'),T('20261231'),6.5,9.5,[]);
+$('rt').innerHTML='<tr><th>Date</th><th>New rate %</th></tr>'+RT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('rs').innerHTML=[['6.80%','Lowest (Jul 2020 – May 2022)'],['9.30%','Highest (Feb 2023 – Feb 2025)'],['+2.50 pts','Rise from 6.80 to 9.30 in 2022–23 (the same period as the RBI repo-rate hikes)'],['8.30%','Today (rate went 8.05 → 8.30 on 15/10/2026)']].map(s=>`<div class="c"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+// heatmap
+let h='<tr><th></th>'+'JFMAMJJASOND'.split('').map(x=>'<th style="text-align:center">'+x+'</th>').join('')+'</tr>';
+for(let y=2019;y<=2026;y++){h+=`<tr><td><b>${y}</b></td>`;for(let m=1;m<=12;m++){const k=''+y+String(m).padStart(2,'0'),o=M[k];if(!o){h+='<td></td>';continue}const c=o.p==0?'z':o.p<o.i?'p':'k';h+=`<td class="${c}" title="${k.slice(4)}/${y}: paid ₹${f0(o.p)}, interest ₹${f0(o.i)}">${o.p?Math.round(o.p/1000)+'k':'–'}</td>`}h+='</tr>'}
+$('hm').innerHTML=h;
+{const w=720,hh=230,mx=Math.max(...ks.map(k=>Math.max(M[k].p,M[k].i))),bw=(w-50)/ks.length;let s=`<svg viewBox="0 0 ${w} ${hh}"><line x1="40" x2="${w-10}" y1="${hh-20}" y2="${hh-20}" stroke="var(--bd)"/>`,pl=[];
+ks.forEach((k,i)=>{const x=40+i*bw,ph=M[k].p/mx*(hh-40),ih=M[k].i/mx*(hh-40);s+=`<rect x="${x}" y="${hh-20-ph}" width="${bw*.8}" height="${ph}" fill="var(--g)"/>`;pl.push((x+bw*.4)+','+(hh-20-ih))});
+s+=`<polyline fill="none" stroke="var(--r)" stroke-width="1.5" points="${pl.join(' ')}"/><text x="2" y="14">₹${f0(mx/1000)}k</text></svg>`;$('ch3').innerHTML=s}
+$('ms').innerHTML=[[miss.length,'months with zero payment'],[part.length,'months paid below interest'],[L.filter(r=>r.t=='P').length,'payment entries'],['6 months','Jan–Jun 2020: no payment at all'],['12 months','Jul 2021–Jun 2022: no payment at all; balance grew ₹20.5L → ₹22.1L'],['Sep 2022 →','Regular ₹20,160 transfers from deposit a/c ending 5510']].map(s=>`<div class="c"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+// yearly
+let yh='<tr><th>Year</th><th>Disbursed</th><th>Interest debited</th><th>You paid</th><th>Charges</th><th>Interest − paid</th><th>Year-end balance</th></tr>';
+for(let y=2019;y<=2026;y++){const rs=L.filter(r=>r.d.startsWith(y)&&r.t!='A'),g=t=>rs.filter(r=>t.includes(r.t)).reduce((s,r)=>s+r.a,0);if(!rs.length)continue;yh+=`<tr><td>${y}</td><td>${f0(g('D'))}</td><td>${f0(g('I'))}</td><td>${f0(g('PRX'))}</td><td>${f0(g('C'))}</td><td>${f0(g('I')+g('C')-g('PRX'))}</td><td>${f2(rs[rs.length-1].b)}</td></tr>`}
+yh+=`<tr><th>Total</th><th>${f0(D)}</th><th>${f0(I)}</th><th>${f0(paid)}</th><th>${f0(C)}</th><th>${f0(I+C-paid)}</th><th>${f2(bal)}</th></tr>`;$('yr').innerHTML=yh;
+// ledger
+$('ty').innerHTML+=Object.keys(NM).map(k=>`<option value="${k}">${NM[k]}</option>`).join('');
+function lg(){const q=$('q').value.toLowerCase(),t=$('ty').value;$('lg').innerHTML='<tr><th>Date</th><th>Type</th><th>Amount ₹</th><th>Balance ₹</th></tr>'+L.filter(r=>(!t||r.t==t)&&(!q||(dt(r.d)+NM[r.t]).toLowerCase().includes(q)||r.d.includes(q))).map(r=>`<tr><td>${dt(r.d)}</td><td class="l">${NM[r.t]}</td><td>${r.t=='A'?(r.a/100).toFixed(2)+'%':('DIC'.includes(r.t)?'+':'−')+f2(r.a)}</td><td>${f2(r.b)}</td></tr>`).join('')}
+$('q').oninput=$('ty').onchange=lg;lg();
+$('ex').innerHTML=`<p><b>How the bank charges interest.</b> Each month it takes the outstanding balance, multiplies by the rate and the days (daily reducing, simple within the month), and posts it as “PART PERIOD INTEREST” on month-end. Example: Nov 2026 ≈ ₹19.74L × 8.30% × 30/365 ≈ ₹13,468, and the bank debited ₹13,474.</p>
+<p><b>Where compounding comes in.</b> That interest is <i>added to the loan balance</i>. If you don’t pay it before the next month, next month’s interest is charged on the bigger balance, so unpaid interest earns interest. This is why the balance climbed from ₹21.0L (disbursed) to ₹22.45L (Oct 2022) even though no new money was lent. My rough estimate of interest-on-interest over the life: <b>≈ ₹${f0(ioi)}</b>.</p>
+<p><b>Covid ex-gratia ₹1,449.94 (03/11/2020).</b> It looks like the government scheme that refunded the compound-over-simple interest difference on moratorium-period loans, which would be the one place the bank itself separated simple from compound. The statement doesn’t say so explicitly.</p>
+<p><b>The “Interest repayment” / “Compound repayment” double lines.</b> Every time you paid, the bank printed two lines of the same amount. Only one moves the balance, the other is a mirror entry. If you add all credits in the summary (₹19,54,821.36) you count them twice. Real money that reduced the balance is ₹${f2(paid)}, and that reconciles to the paisa: ${f0(D)} + ${f0(I)} + ${f0(C)} − ${f2(paid)} = ${f2(bal)}.</p>
+<p><b>Paid vs missed.</b> ${miss.length} of ${ks.length} months had no payment and ${part.length} more had less than that month’s interest. Big catch-up payments (₹50,000 Jun 2021, ₹58,200 Nov 2022, ₹70,000 Dec 2023) saved the position, so the bank shows you ₹24,244.94 <i>ahead</i> of its theoretical schedule.</p>
+<p><b>Impact.</b> Of ₹${f0(paid)} paid, ${((I+C)/paid*100).toFixed(0)}% went to interest and charges and only ₹1,32,158.94 reduced the loan. Rate hikes from 6.80% to 9.30% added roughly ₹${f0(hike)} compared with staying at 6.80%.</p>`;
+const FL=[['Mirror “compound repayment” lines','Appear on every payment with the same amount. They don’t change the balance, but they inflate the credit total. Ask the branch to explain what the leg is for.'],['₹3,000 “Debit adjustment” (22/01/2021)','No reason given on the statement and never separately repaid. Ask for the charge head.'],['₹9,247 SBI General Insurance (09/06/2021)','Debited, then repaid 29/06/2021. Check you agreed to this policy and whether it is optional.'],['₹118 CERSAI charge (08/07/2021)','A normal government registry fee for mortgage registration, repaid 21/07/2022.'],['SI failure charges ₹295 (30/09/2024) and ₹590 (29/01/2026)','Charged when the standing instruction failed (likely low balance in the transfer account). ₹590 is double ₹295, so ask if two failures were billed.'],['₹7 penal charge (28/02/2026)','Small; shows a short-paid instalment.'],['Balance above the sanctioned limit','Aug, Sep, Oct 2022 balance went over ₹22,20,000 (peak ₹22,44,526). This happens when unpaid interest is capitalised.'],['EMI vs reality','Header EMI is ₹17,652 and 215 months remain, but principal has fallen only 6.3%. The bank’s “principal recovered” is ₹1,32,158.94, while the statement’s lines labelled “principal repayment” add to ₹1,56,396.88. Ask for a reconciliation.'],['Rate on 25/11/2019','The start rate of 8.20% is inferred from the first “rate changed from 8.200%” line.'],['Verdict','Nothing in this statement proves a scam: the interest recomputes correctly at the stated rates. The real drivers are the rate hikes and long periods of non-payment. Ask for the interest certificate and a rate-wise interest statement.']];
+$('fl').innerHTML=FL.map(f=>`<div class="flag"><b>${f[0]}</b><br>${f[1]}</div>`).join('');
+function calc(){const P=+$('cb').value,r=+$('cr').value/1200,E=+$('ce').value;let o;if(E<=P*r)o='This payment doesn’t even cover the interest. The loan never falls.';else{const n=-Math.log(1-P*r/E)/Math.log(1+r),tot=E*n,e0=17652,n0=-Math.log(1-P*r/e0)/Math.log(1+r);o=`Clears in <b>${Math.ceil(n)} months</b> (${(n/12).toFixed(1)} yrs). Total interest ≈ ₹${f0(tot-P)}.<br>At the bank’s EMI ₹17,652 it takes ${Math.ceil(n0)} months with interest ≈ ₹${f0(e0*n0-P)}. You save ≈ ₹${f0(e0*n0-tot)}.`}$('co').innerHTML=o}
+['cb','cr','ce'].forEach(i=>$(i).oninput=calc);calc();
+const fmt=f2;
+$('sv').innerHTML=`<p><b>1. What you borrowed.</b> ₹21 lakh from SBI (₹20L in Nov 2019 and ₹1L in Jan 2020), to repay over 25 years.</p>
+<p><b>2. What you paid.</b> In 7 years you paid <b>₹${f0(paid)}</b>. But ₹${f0(I+C)} of it was only the bank’s fee for lending (interest and charges). Just <b>₹${f0(D-bal)}</b> reduced what you owe.</p>
+<p><b>3. What you still owe.</b> <b>₹${f2(bal)}</b> as of 02/12/2026.</p>
+<p><b>4. Why so little went down.</b> (a) In a home loan the early payments are mostly interest. At ₹19.7L and 8.3% the bank earns about ₹13,600 a month, so a ₹20,000 payment cuts the loan by only about ₹6,400. (b) In ${miss} of 85 months nothing was paid, so interest kept piling up. (c) The rate rose from 6.80% to 9.30% in 2022–23, which cost roughly ₹${f0(hike)} extra.</p>
+<p><b>5. What is compounding?</b> Interest not paid on time is added to your loan, and then the bank charges interest on that too (interest on interest). Over the years this cost you an estimated <b>₹${f0(ioi)}</b>. The unpaid interest pile peaked near ₹1.9 lakh in 2022.</p>
+<p><b>6. Is it happening now?</b> Hardly. Since Dec 2025 you have paid at least a month’s interest every month, and since Apr 2026 within about 2 days. So today the loan balance is almost pure principal.</p>`;
+$('tl').innerHTML=[['🟢 Interest maths','Each month’s interest recomputes correctly from balance × rate × days. No sign of overcharging in the interest itself.'],['🟡 Payment gaps',`${miss} months with no payment, ${part} more below the interest. This, not a bank trick, is the main reason the balance barely moved.`],['🟡 Charges to question','₹3,000 unexplained adjustment (Jan 2021), ₹9,247 insurance (Jun 2021), ₹295 and ₹590 failed-instruction fees.'],['🔴 Ask the bank','“Principal recovered” says ₹1,32,158.94 but the principal lines add up to ₹1,56,396.88. Ask for a written reconciliation.']].map(s=>`<div class="c"><b style="font-size:15px">${s[0]}</b><span>${s[1]}</span></div>`).join('');
+$('rd').innerHTML=`<p><b>Step 1: the box at the top.</b> “Cleared balance ₹19,67,841.06 <b>DR</b>” means you owe that much (DR = debit = owed). The rate, EMI, term and “EMIs left” are the loan’s settings.</p>
+<p><b>Step 2: the table.</b> <b>Debit</b> = something the bank added to what you owe. <b>Credit</b> = money that reduced it. <b>Balance</b> = what you owe after that line.</p>
+<p><b>Step 3: the monthly bill.</b> On the last day of every month “PART PERIOD INTEREST” appears in Debit. That is the bank’s interest bill for the month, and it is added to your balance.</p>
+<p><b>Step 4: your payment.</b> When you pay, it appears as several credit lines: interest first, then principal. Example from your statement (you paid ₹20,000 on 02/12/2026):</p>
+<table><tr><th>Date</th><th>Line</th><th>Debit</th><th>Credit</th><th>Balance</th></tr>
+<tr><td>30/11/2026</td><td class="l">Part period interest (the bill)</td><td>13,474</td><td></td><td>19,87,841.06</td></tr>
+<tr><td>02/12/2026</td><td class="l">Interest repayment (you pay the bill)</td><td></td><td>13,474</td><td>19,74,367.06</td></tr>
+<tr><td>02/12/2026</td><td class="l">Compound repayment (mirror line, balance unchanged)</td><td></td><td>13,474</td><td>19,74,367.06</td></tr>
+<tr><td>02/12/2026</td><td class="l">Principal repayment (the loan actually shrinks)</td><td></td><td>6,526</td><td>19,67,841.06</td></tr></table>
+<p>So ₹20,000 = ₹13,474 interest + ₹6,526 principal. <b>Only the principal line makes the loan smaller.</b></p>
+<p><b>Three checks anyone can do:</b> (1) Balance = money lent + interest + charges − payments. This site proves that to the paisa. (2) Each month’s interest ≈ balance × rate × days ÷ 365. Use the box below. (3) Look for charges you don’t recognise.</p>`;
+function ck(){const b=+$('ib').value,r=+$('ir').value,d=+$('idy').value,k=+$('ibk').value,x=b*r/100*d/365;$('io').innerHTML=`You calculate <b>₹${f0(x)}</b>. The bank charged ₹${f0(k)}. Difference ₹${f0(Math.abs(k-x))}. ${Math.abs(k-x)/k<0.02?'✅ Close enough (the balance changes inside the month, so tiny gaps are normal).':'⚠️ More than 2% apart. Worth asking the bank.'}`}
+['ib','ir','idy','ibk'].forEach(i=>$(i).oninput=ck);ck();
+$('gl').innerHTML=[['DR / CR','DR = you owe. CR = credit, money that reduces what you owe.'],['Part period interest','The bank’s monthly interest bill for the days in that month.'],['Interest repayment','You paying that bill.'],['Compound repayment','A mirror line with the same amount. It does not change the balance.'],['Principal repayment','The part of your payment that really shrinks the loan.'],['O.S. deposit transfer','Money moved automatically from your other account ending 5510 into the loan.'],['Rate changed fm X to Y','The bank changed the floating rate; interest changes from that date.'],['Debit adjustment','A charge or correction added by the bank. Ask what it is for.'],['SI failure charges','Fee when an auto-payment (standing instruction) failed.'],['CERSAI','Government fee for registering the mortgage.'],['Theo. Bal / DP','What the balance should be if every EMI was paid on schedule.'],['Arrear / Advance','Negative = you are ahead of schedule. Yours is −₹24,244.94, which is good.'],['EMI','The fixed monthly instalment (₹17,652) that pays the interest and clears the loan in time.']].map(r=>`<tr><td><b>${r[0]}</b></td><td class="l" style="white-space:normal;text-align:left">${r[1]}</td></tr>`).join('');
+const mi=bal*0.083/12;
+$('sc').innerHTML=`<p><b>The rule:</b> compounding only happens when a month’s interest is <i>not</i> paid. To stop it, pay the full interest bill every month, on or before month-end. That is the whole secret.</p>
+<div class="grid"><div class="c"><b>≈ ₹13,900</b><span>Minimum per month to stop interest piling up. Dec 2026 interest ≈ ₹13,881 at 8.30%</span></div><div class="c"><b>₹17,652</b><span>Bank’s EMI: stops compounding and clears the loan on time (215 months)</span></div><div class="c"><b>₹20,000</b><span>What you pay now. Clears in about 165 months and saves a lot of interest</span></div><div class="c"><b>₹0 lump sum</b><span>No lump sum is needed. You have no arrears and are ₹24,244.94 ahead of the bank’s schedule</span></div><div class="c"><b>≈ ₹19.8L</b><span>Only if you want interest to stop completely: close the loan (₹19,67,841 + about ₹13,900 December interest)</span></div></div>
+<p>Past compounding (about ₹${f0(ioi)} over the years) cannot be undone, but all of it has already been paid. Going forward, pay at least the interest line every month, and set the auto-transfer a little above it because the rate can rise. Floating-rate home loans to individuals can normally be part-paid or closed without a penalty under RBI rules. Confirm with the branch.</p>`;
+function sf(){const b=+$('sb').value,r=+$('sr').value,m=b*r/1200;$('so').innerHTML=`At ${r}%, the monthly interest bill is about <b>₹${f0(m)}</b>. Pay at least that, ideally <b>₹${f0(Math.ceil((m+3000)/500)*500)}</b> (interest + ₹3,000 buffer so some goes to principal).`;$('rtab').innerHTML='<tr><th>If rate becomes</th><th>Monthly interest</th></tr>'+[7,8,8.3,9,9.3,10].map(x=>`<tr><td>${x}%</td><td>₹${f0(b*x/1200)}</td></tr>`).join('')}
+['sb','sr'].forEach(i=>$(i).oninput=sf);sf();
+// tabs
+const TB=['Start here','Read a statement','Stop compounding','Overview','Rates','Paid vs missed','Yearly','Ledger','Explained','Questions for SBI','Calculator'];
+$('nav').innerHTML=TB.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+function go(i){document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i==j))}
+$('nav').onclick=e=>{if(e.target.dataset.i)go(+e.target.dataset.i)};go(0);
+</script></main></body></html>
